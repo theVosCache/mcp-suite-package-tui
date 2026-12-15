@@ -1,0 +1,36 @@
+{
+    "name": "thevoscache/mcp-suite-tui",
+    "description": "The common parts for building a terminal screen of an mcp-suite tool on php-tui: the terminal loop, tabs, forms, text input, a scrollable preview, markdown and the theme.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3",
+        "league/commonmark": "^2.7",
+        "php-tui/php-tui": "^0.2.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "TheVosCache\\McpSuite\\Tui\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.3.0"
+        },
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require-dev": {
+        "laravel/pint": "^1.33",
+        "pestphp/pest": "^4.7"
+    }
+}
