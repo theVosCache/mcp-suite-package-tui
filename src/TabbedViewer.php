@@ -133,11 +133,11 @@ final class TabbedViewer
         $this->lockScreen->lock();
         $this->tabs = [];
 
-        // Only part of it locked (the encrypted spaces of a project without a password): it stays open, so the tabs
-        // are built again at once, without what was locked.
+        // The gate locked only part of what it protects: it stays open, so the tabs are built again at once, without
+        // what was locked, and the gate says what that was.
         if (! $this->lockScreen->isLocked()) {
             $this->rebuildTabs();
-            $this->status->set($reason.' The encrypted spaces were locked.');
+            $this->status->set($reason.' '.$this->lockScreen->partlyLocked());
 
             return;
         }

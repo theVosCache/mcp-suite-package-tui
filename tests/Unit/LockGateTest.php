@@ -14,11 +14,12 @@ use TheVosCache\McpSuite\Tui\TabbedViewer;
 use TheVosCache\McpSuite\Tui\TickResult;
 
 /**
- * A gate that unlocks when "open" is typed and Enter pressed.
+ * A gate that unlocks when "open" is typed and Enter pressed. With $partial, locking it locks only part of what it
+ * protects and the gate stays open.
  */
-function fakeGate(bool $protected = true): LockGate
+function fakeGate(bool $protected = true, bool $partial = false): LockGate
 {
-    return new class($protected) implements LockGate
+    return new class($protected, $partial) implements LockGate
     {
         public bool $locked = false;
 
@@ -26,7 +27,7 @@ function fakeGate(bool $protected = true): LockGate
 
         public string $typed = '';
 
-        public function __construct(private bool $protected) {}
+        public function __construct(private bool $protected, private bool $partial) {}
 
         public function isProtected(): bool
         {
@@ -40,7 +41,12 @@ function fakeGate(bool $protected = true): LockGate
 
         public function lock(): void
         {
-            $this->locked = true;
+            $this->locked = ! $this->partial;
+        }
+
+        public function partlyLocked(): string
+        {
+            return 'The secret part was locked.';
         }
 
         public function isBusy(): bool
@@ -185,4 +191,18 @@ it('has nothing to lock without protection, and says so', function () {
     $viewer->handle(CharKeyEvent::new('l', KeyModifiers::CONTROL));
 
     expect($status->text())->toContain('nothing to lock');
+});
+
+it('stays open when the gate locks only part, and says what the gate locked', function () {
+    $built = 0;
+    $status = new StatusMessage;
+    $viewer = new TabbedViewer('Demo', function () use (&$built) {
+        return [countingTab($built)];
+    }, status: $status, lockScreen: fakeGate(partial: true));
+
+    $viewer->handle(CharKeyEvent::new('l', KeyModifiers::CONTROL));
+
+    expect(renderWidget($viewer->build()))->toContain('the notes')
+        ->and($built)->toBe(2)
+        ->and($status->text())->toBe('Locked by you. The secret part was locked.');
 });

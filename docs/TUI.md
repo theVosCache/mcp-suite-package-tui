@@ -6,7 +6,7 @@ The reusable TUI pieces of mdvrc (`mdvrc-v2/app/Tui`, ported there from the old 
 |---|---|
 | `TerminalRunner` | Owns the fullscreen terminal and the event loop (resize, batched keys, mouse wheel, signals, `suspend()` for prompts that need the normal screen). Always restores the terminal. |
 | `TabbedViewer` + `Tab` | Tab bar, active tab and status line. Tab/Shift+Tab switch, Esc twice quits, Ctrl+T toggles the timing log. A tab that `isEditing()` gets Esc and Tab itself. |
-| `Lock\LockGate` | A lock in front of `TabbedViewer` (a tool brings its own, such as mdvrc's lock screen): Esc and Ctrl+L lock, the idle lock, no tabs while locked, the tabs built anew at every unlock. |
+| `Lock\LockGate` | A lock in front of `TabbedViewer` (a tool brings its own, such as mdvrc's lock screen): Esc and Ctrl+L lock, the idle lock, no tabs while locked, the tabs built anew at every unlock. A gate that locks only part stays open and names what it locked (`partlyLocked()`). |
 | `TickResult` | What a tick or key asks for: `Idle`, `Redraw`, `Quit`. |
 | `Theme` | Panes, colours (16 ANSI only), text, overlays and confirm buttons. |
 | `TextInput`, `InputPane` | Single and multi-line text fields with caret, selection and masking; a pane that scrolls around the caret. |

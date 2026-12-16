@@ -5,6 +5,13 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+### Changed
+- `LockGate` has a new method, `partlyLocked()`: after a lock that left the gate open, the gate says what it locked.
+  `TabbedViewer` no longer shows mdvrc's own text ("The encrypted spaces were locked."). A gate written for 0.1.0
+  must add the method.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
@@ -15,5 +22,6 @@ versions follow [semantic versioning](https://semver.org/).
 - `Testing\Keys` and `Testing\Render` for tests without a terminal.
 - The building guide (`docs/TUI.md`).
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/theVosCache/mcp-suite-package-tui/releases/tag/0.1.0

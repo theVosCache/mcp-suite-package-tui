@@ -19,8 +19,14 @@ interface LockGate
 
     public function isLocked(): bool;
 
-    /** Lock now (wipe keys, forget what was unlocked). */
+    /**
+     * Lock now (wipe keys, forget what was unlocked). A gate may lock only part of what it protects and stay open
+     * (isLocked() false afterwards); the viewer then keeps its tabs, built again without what was locked.
+     */
     public function lock(): void;
+
+    /** After a lock() that left the gate open: what was locked, shown after the reason ("The private notes were locked."). */
+    public function partlyLocked(): string;
 
     /** Working on an unlock (a stage of a slow check); the viewer keeps showing the gate. */
     public function isBusy(): bool;
