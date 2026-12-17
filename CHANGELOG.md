@@ -5,6 +5,8 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
 ### Added
 - `TabbedViewer` takes an optional `rightTitle` (a string, or a closure when it can change), drawn at the right of
   the tab bar and kept whole over the left title in a narrow terminal. Nothing is drawn when it is empty, and never on
@@ -27,6 +29,7 @@ versions follow [semantic versioning](https://semver.org/).
 - `Testing\Keys` and `Testing\Render` for tests without a terminal.
 - The building guide (`docs/TUI.md`).
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/theVosCache/mcp-suite-package-tui/releases/tag/0.1.0
