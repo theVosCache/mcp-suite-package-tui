@@ -19,6 +19,7 @@ use PhpTui\Tui\Style\Style;
 use PhpTui\Tui\Text\Title;
 use PhpTui\Tui\Widget\Borders;
 use PhpTui\Tui\Widget\BorderType;
+use PhpTui\Tui\Widget\HorizontalAlignment;
 use PhpTui\Tui\Widget\Widget;
 
 /**
@@ -35,6 +36,21 @@ final class Theme
             ->borderStyle(Style::default()->fg(AnsiColor::DarkGray))
             ->padding(Padding::horizontal(1))
             ->widget($widget);
+    }
+
+    /**
+     * Draws $title at the right of $pane's top border, over its own title when the width is short, so a short status
+     * (a code, a count) stays whole. Nothing is added when $title is empty.
+     */
+    public static function withRightTitle(Widget $pane, string $title): Widget
+    {
+        if ($title === '') {
+            return $pane;
+        }
+
+        return CompositeWidget::fromWidgets($pane, BlockWidget::default()
+            ->titles(Title::fromString(" {$title} ")->horizontalAlignment(HorizontalAlignment::Right))
+            ->borderStyle(Style::default()->fg(AnsiColor::DarkGray)));
     }
 
     public static function highlight(): Style

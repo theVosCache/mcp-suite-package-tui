@@ -52,6 +52,8 @@ final class TabbedViewer
      * @param  Closure(): list<Tab>  $makeTabs  builds the tabs; called again by rebuildTabs() and at every unlock
      * @param  int  $idleLockSeconds  lock after this long without input (0: never)
      * @param  (Closure(): float)|null  $lastActivity  when something else last counted as activity (an AI call), as a timestamp
+     * @param  string|(Closure(): string)  $rightTitle  drawn at the right of the tab bar (a closure when it can change);
+     *                                                  nothing when empty, and never on the lock screen
      */
     public function __construct(
         private readonly string|Closure $title,
@@ -61,6 +63,7 @@ final class TabbedViewer
         private readonly ?LockGate $lockScreen = null,
         private readonly int $idleLockSeconds = 0,
         private readonly ?Closure $lastActivity = null,
+        private readonly string|Closure $rightTitle = '',
     ) {
         $this->lastInputAt = microtime(true);
         $this->lockScreenShown = $this->showsLockScreen();
@@ -345,6 +348,7 @@ final class TabbedViewer
             fn (Tab $tab): Line => Line::fromString($tab->title()),
             $this->tabs,
         ))->select($this->active)->highlightStyle(Theme::highlight()));
+        $tabBar = Theme::withRightTitle($tabBar, is_string($this->rightTitle) ? $this->rightTitle : ($this->rightTitle)());
 
         return GridWidget::default()
             ->direction(Direction::Vertical)
