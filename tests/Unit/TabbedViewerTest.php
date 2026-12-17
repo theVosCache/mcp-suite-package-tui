@@ -135,3 +135,37 @@ it('switches the timing log with Ctrl+T and says so', function () {
     $viewer->handle(CharKeyEvent::new('t', KeyModifiers::CONTROL));
     expect($timing->enabled())->toBeFalse();
 });
+
+it('draws a right title at the right of the tab bar, and updates it on the next draw', function () {
+    $right = 'AI K7M-Q3P · 2';
+    $viewer = new TabbedViewer('Demo', fn () => $this->tabs, rightTitle: function () use (&$right): string {
+        return $right;
+    });
+
+    $firstLine = explode("\n", renderWidget($viewer->build(), 60))[0];
+    expect($firstLine)->toContain('Demo')->toContain('AI K7M-Q3P · 2')
+        ->and(mb_strpos($firstLine, 'AI K7M'))->toBeGreaterThan(30);
+
+    $right = 'AI ABC-DEF · 0';
+    expect(renderWidget($viewer->build(), 60))->toContain('AI ABC-DEF · 0')->not->toContain('K7M-Q3P');
+});
+
+it('draws no right title when it is empty', function () {
+    $viewer = new TabbedViewer('Demo', fn () => $this->tabs, rightTitle: fn (): string => '');
+
+    expect(explode("\n", renderWidget($viewer->build(), 60))[0])->toBe(explode("\n", renderWidget((new TabbedViewer('Demo', fn () => $this->tabs))->build(), 60))[0]);
+});
+
+it('draws no right title on the lock screen', function () {
+    $gate = fakeGate();
+    $gate->locked = true;
+    $viewer = new TabbedViewer('Demo', fn () => $this->tabs, lockScreen: $gate, rightTitle: 'AI K7M-Q3P · 1');
+
+    expect(renderWidget($viewer->build()))->not->toContain('K7M-Q3P');
+});
+
+it('keeps the right title whole in a narrow terminal', function () {
+    $viewer = new TabbedViewer('A long title that does not fit at all', fn () => $this->tabs, rightTitle: 'AI K7M-Q3P · 2');
+
+    expect(explode("\n", renderWidget($viewer->build(), 40))[0])->toContain('AI K7M-Q3P · 2');
+});
