@@ -5,6 +5,8 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
 ### Added
 - `TabbedViewer` takes an optional `rightTitle` (a string, or a closure when it can change), drawn at the right of
   the tab bar and kept whole over the left title in a narrow terminal. Nothing is drawn when it is empty, and never on
