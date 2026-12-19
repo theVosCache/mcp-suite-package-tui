@@ -3,7 +3,7 @@
 `thevoscache/mcp-suite-tui`: the common parts for building a terminal screen of an mcp-suite tool on php-tui, so
 every tool's screens look and behave the same. Taken from mdvrc's `app/Tui`. Uses no framework and no other package
 of the suite. Part of the mcp-suite workspace (`theVosCache/mcp-suite-workspace`, plan in its
-`docs/plan/packages.md`).
+`docs/packages/plan/packages.md`).
 
 The building guide is [docs/TUI.md](docs/TUI.md): the pieces, a screen with tabs, the loop, keys, text input, the
 widget tree, the status line and testing without a terminal.
