@@ -52,7 +52,8 @@ final class ScrollablePreview
 
             if ($key !== $this->key) {
                 $this->key = $key;
-                $this->scroll = 0;
+                // Unless it was just sent to the end.
+                $this->scroll = $this->scroll === PHP_INT_MAX ? PHP_INT_MAX : 0;
             }
 
             $made = $this->lines($signature.'|'.$inner->width, fn (): array => $lines($inner->width));
