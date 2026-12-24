@@ -5,6 +5,8 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
 ### Added
 - `ListTab`: a tab with a list on the left and the chosen item on the right, with a form, a question before something that
   cannot be undone, an optional pane above it, and scrolling for both sides. Made from the copies in two tools; the list
