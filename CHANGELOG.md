@@ -5,6 +5,17 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `ListTab`: a tab with a list on the left and the chosen item on the right, with a form, a question before something that
+  cannot be undone, an optional pane above it, and scrolling for both sides. Made from the copies in two tools; the list
+  now scrolls with the chosen item.
+
+### Changed
+- `ScrollablePreview`: `bottom()` right before something else is shown also shows that from its end.
+
+### Fixed
+- `ScrollablePreview`: `page()` or the wheel right after `bottom()`, before a draw, no longer ends in an error.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added

@@ -11,6 +11,7 @@ The reusable TUI pieces of mdvrc (`mdvrc-v2/app/Tui`, ported there from the old 
 | `Theme` | Panes, colours (16 ANSI only), text, overlays and confirm buttons. |
 | `TextInput`, `InputPane` | Single and multi-line text fields with caret, selection and masking; a pane that scrolls around the caret. |
 | `Form` | A small form of text, hidden (password) and yes/no fields with Tab/Enter/Esc/Ctrl+S. |
+| `ListTab` | A tab to extend: a list on the left, the chosen item on the right, both scrolling, with a form and a question (`openForm()`, `ask()`). A tool gives `items()`, `detail()`, the titles, `keys()` and `refresh()`. |
 | `StatusMessage` | Status text that clears itself after 3 seconds. |
 | `MarkdownRenderer`, `ScrollablePreview` | Markdown as styled, wrapped lines; a preview that scrolls with PgUp/PgDn/Home/End and the wheel. |
 | `Notifier` | Terminal bell, plus an iTerm2 notification. |

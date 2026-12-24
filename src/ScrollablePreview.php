@@ -52,7 +52,8 @@ final class ScrollablePreview
 
             if ($key !== $this->key) {
                 $this->key = $key;
-                $this->scroll = 0;
+                // Unless it was just sent to the end.
+                $this->scroll = $this->scroll === PHP_INT_MAX ? PHP_INT_MAX : 0;
             }
 
             $made = $this->lines($signature.'|'.$inner->width, fn (): array => $lines($inner->width));
@@ -83,12 +84,14 @@ final class ScrollablePreview
 
     public function scroll(int $lines): void
     {
-        $this->scroll = max(0, min($this->scroll + $lines, $this->total - $this->height));
+        $this->scroll = max(0, min(min($this->scroll, $this->total) + $lines, $this->total - $this->height));
     }
 
     public function page(int $direction): void
     {
-        $this->scroll = max(0, $this->scroll + $direction * max(1, $this->height - 1));
+        // Right after bottom() the position is not known until the next draw: count from the last page.
+        $from = min($this->scroll, max(0, $this->total - $this->height));
+        $this->scroll = max(0, $from + $direction * max(1, $this->height - 1));
     }
 
     /**
@@ -116,7 +119,7 @@ final class ScrollablePreview
         }
 
         // Kept inside the text here as well: many wheel steps can arrive before the next draw clamps the position.
-        $this->scroll = max(0, min($this->scroll + $direction * self::WHEEL_LINES, $this->total - $this->height));
+        $this->scroll = max(0, min(min($this->scroll, $this->total) + $direction * self::WHEEL_LINES, $this->total - $this->height));
 
         return true;
     }
