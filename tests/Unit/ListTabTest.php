@@ -234,3 +234,46 @@ it('draws a pane above it, and only when something changed', function () {
     $tab->changed = true;
     expect($tab->tick())->toBe(TickResult::Redraw);
 });
+
+it('keeps the chosen item in sight when entries are wider than the pane', function (string $entry) {
+    $tab = listTab(array_map(fn (int $number): string => "{$number}. {$entry}", range(1, 28)));
+    foreach ([9, 10, 8] as $down) {
+        pressKey($tab, KeyCode::Down, $down);
+        $chosen = $tab->chosen() + 1;
+        $screen = renderWidget($tab->build(), 80, 12);
+        expect($screen)->toContain("> {$chosen}. ")->toContain("{$chosen}/28")->toContain('…');
+    }
+})->with(['long' => [str_repeat('long ', 20)], 'wide' => [str_repeat('漢字', 30)]]);
+
+it('wraps whole words, by their width on the screen', function () {
+    $text = "the quick brown fox jumps over the lazy dog and runs away\r\n".str_repeat('漢字', 100).'END';
+    $tab = listTab(['one'], $text);
+    $screen = renderWidget($tab->build(), 60, 12);
+    expect($screen)->toContain('the quick brown fox jumps')->not->toContain("\r");
+    preg_match_all('/│ ([a-z ]+?) +│$/m', $screen, $lines);
+    expect(implode(' ', $lines[1]))->toBe('the quick brown fox jumps over the lazy dog and runs away');
+
+    pressKey($tab, KeyCode::End);
+    expect(renderWidget($tab->build(), 60, 8))->toContain('END');
+});
+
+it('takes keys that come in together, before a draw', function () {
+    $tab = listTab(['one'], implode("\n", array_map(fn (int $number): string => "line {$number}.", range(1, 50))));
+    renderWidget($tab->build(), 60, 12);
+    pressKey($tab, KeyCode::End);
+    pressKey($tab, KeyCode::PageUp);
+    expect(renderWidget($tab->build(), 60, 12))->toContain('line 40.')->not->toContain('line 50.');
+
+    pressKey($tab, KeyCode::End);
+    pressKey($tab, KeyCode::PageDown);
+    expect(renderWidget($tab->build(), 60, 12))->toContain('line 50.');
+});
+
+it('shows a long error of a form whole', function () {
+    $tab = listTab(['one']);
+    typeKeys($tab, 'a');
+    $tab->wrong = str_repeat('It is not possible. ', 12).'THE END';
+    pressKey($tab, KeyCode::Enter);
+
+    expect(renderWidget($tab->build(), 80, 20))->toContain('THE END');
+});

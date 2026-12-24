@@ -90,7 +90,10 @@ abstract class ListTab implements Tab
         return 45;
     }
 
-    /** What the detail is about: the scroll position goes back to the top when it changes. */
+    /**
+     * What the detail is about: the scroll position goes back when it changes. A tool whose list changes while it is open
+     * gives something of the item itself, such as its id. Also asked, as detailTitle() is, when the list is empty.
+     */
     protected function detailKey(): string
     {
         return (string) $this->selected;
@@ -166,7 +169,7 @@ abstract class ListTab implements Tab
         if ($this->form !== null) {
             return $this->formError === '' ? $this->form->build() : GridWidget::default()
                 ->direction(Direction::Vertical)
-                ->constraints(Constraint::min(6), Constraint::length(4))
+                ->constraints(Constraint::min(6), Constraint::length(6))
                 ->widgets($this->form->build(), Theme::pane('Not done', Theme::text($this->formError, Theme::danger())));
         }
 
@@ -230,6 +233,9 @@ abstract class ListTab implements Tab
      */
     private function scrollDetail(Closure $scroll): void
     {
+        if ($this->atEnd) {
+            $this->preview()->bottom();
+        }
         $this->atEnd = false;
         $scroll($this->preview());
     }
@@ -279,6 +285,7 @@ abstract class ListTab implements Tab
         return BufferWidget::new(function (BufferContext $context) use ($items): void {
             $area = $context->area;
             $inner = Area::fromScalars($area->left() + 2, $area->top() + 1, max(1, $area->width - 4), max(1, $area->height - 2));
+            // php-tui goes on with a line that is too long on the next row, so every line is cut to fit first.
             $heights = array_map(fn (string $item): int => substr_count($item, "\n") + 1, $items);
 
             $this->first = min($this->first, $this->selected);
@@ -293,7 +300,7 @@ abstract class ListTab implements Tab
             $lines = [];
             for ($index = $this->first; $index < count($items) && count($lines) < $inner->height; $index++) {
                 foreach (explode("\n", $items[$index]) as $row => $line) {
-                    $lines[] = $this->line($line, $index, $row);
+                    $lines[] = $this->line($line, $index, $row, $inner->width);
                 }
             }
             $fits = array_sum($heights) <= $inner->height;
@@ -306,12 +313,13 @@ abstract class ListTab implements Tab
         });
     }
 
-    private function line(string $line, int $index, int $row): Line
+    private function line(string $line, int $index, int $row, int $width): Line
     {
         $chosen = $index === $this->selected;
         $start = $chosen && $row === 0 ? '> ' : '  ';
         $marker = $this->marker($index);
         $style = $chosen ? Theme::highlight() : Style::default();
+        $line = self::cut($line, $width - 2 - ($marker === null ? 0 : 2));
         if ($marker === null) {
             return Line::fromSpan(Span::styled($start.$line, $style));
         }
@@ -319,16 +327,35 @@ abstract class ListTab implements Tab
         return Line::fromSpans(Span::styled($start, $style), $row === 0 ? $marker : Span::fromString(' '), Span::fromString(' '), Span::styled($line, $style));
     }
 
+    private static function cut(string $line, int $width): string
+    {
+        $line = str_replace("\r", '', $line);
+
+        return $width < 2 || mb_strwidth($line) <= $width ? $line : rtrim(mb_strimwidth($line, 0, $width - 1)).'…';
+    }
+
     /**
+     * Whole words where that is possible, in columns: some characters take two.
+     *
      * @return list<Line>
      */
     private static function wrap(string $text, int $width): array
     {
+        $width = max(2, $width);
         $lines = [];
-        foreach (explode("\n", $text) as $line) {
-            foreach ($line === '' ? [''] : mb_str_split($line, max(1, $width)) as $part) {
-                $lines[] = Line::fromString($part);
+        foreach (explode("\n", str_replace("\r", '', $text)) as $line) {
+            while (mb_strwidth($line) > $width) {
+                $part = mb_strimwidth($line, 0, $width);
+                $next = mb_substr($line, mb_strlen($part), 1);
+                $space = mb_strrpos($part, ' ');
+                // Not when that leaves only the indent.
+                if ($next !== ' ' && $space !== false && trim(mb_substr($part, 0, $space)) !== '') {
+                    $part = mb_substr($part, 0, $space);
+                }
+                $lines[] = Line::fromString(rtrim($part));
+                $line = ltrim(mb_substr($line, mb_strlen($part)), ' ');
             }
+            $lines[] = Line::fromString($line);
         }
 
         return $lines;

@@ -13,6 +13,9 @@ versions follow [semantic versioning](https://semver.org/).
 ### Changed
 - `ScrollablePreview`: `bottom()` right before something else is shown also shows that from its end.
 
+### Fixed
+- `ScrollablePreview`: `page()` or the wheel right after `bottom()`, before a draw, no longer ends in an error.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added
