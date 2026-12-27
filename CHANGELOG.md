@@ -5,6 +5,8 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
 ### Added
 - `Lock\LockScreen`: a ready lock screen for `TabbedViewer`, a centred box with one field and the stages of an unlock as
   traffic lights. It takes a password, a recovery key or a security key (Enter on an empty field, or Ctrl+K), and asks
@@ -53,7 +55,8 @@ versions follow [semantic versioning](https://semver.org/).
 - `Testing\Keys` and `Testing\Render` for tests without a terminal.
 - The building guide (`docs/TUI.md`).
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.4.0...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.5.0...HEAD
+[0.5.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.1.0...0.2.0
