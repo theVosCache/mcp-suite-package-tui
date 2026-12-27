@@ -426,11 +426,6 @@ final class LockScreen implements LockGate
         $plan = $this->plan;
         $this->plan = null;
         $this->mode = self::MODE_INPUT;
-        $this->input->wipe();
-        $this->resetStages();
-        if (! $keepReason) {
-            $this->reason = null;
-        }
 
         try {
             $plan?->abort();
@@ -439,7 +434,14 @@ final class LockScreen implements LockGate
             unset($problem);
         }
         unset($plan);
+        $this->input->wipe();
         $this->forgetTyped();
+
+        if (! $keepReason) {
+            $this->reason = null;
+        }
+        // Last, because it asks the lockable: by now everything is wiped.
+        $this->resetStages();
     }
 
     /**

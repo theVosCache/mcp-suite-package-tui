@@ -515,10 +515,19 @@ it('locks the target also when the screen cannot be drawn again', function () {
     $target = new FakeLockable;
     $screen = lockScreen($target);
     $target->locked = false;
-    $target->labels = fn () => throw new RuntimeException('no labels');
+    $target->labels = static fn () => throw new RuntimeException('no labels');
 
     expect(fn () => $screen->lock())->toThrow(RuntimeException::class, 'no labels')
         ->and($target->locked)->toBeTrue();
+
+    $target->labels = null;
+    typeKeys($screen, 'correct horse');
+    pressKey($screen, KeyCode::Enter);
+    $screen->tick();
+    $target->labels = static fn () => throw new RuntimeException('no labels');
+    expect(fn () => $screen->lock())->toThrow(RuntimeException::class, 'no labels')
+        ->and($target->aborted)->toBe(1)
+        ->and(held($screen))->not->toContain('correct horse');
 });
 
 it('shows a failure while it asks whether a PIN is needed, and forgets the password', function () {
