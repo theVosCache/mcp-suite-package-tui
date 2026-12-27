@@ -9,6 +9,7 @@ use PhpTui\Tui\Color\AnsiColor;
 use PhpTui\Tui\Extension\Core\Widget\ParagraphWidget;
 use PhpTui\Tui\Position\Position;
 use PhpTui\Tui\Widget\Widget;
+use Tests\Support\Wiped;
 use TheVosCache\McpSuite\Tui\Lock\Lockable;
 use TheVosCache\McpSuite\Tui\Lock\LockScreen;
 use TheVosCache\McpSuite\Tui\Lock\StageLight;
@@ -48,6 +49,13 @@ final class FakeLockable implements Lockable
 
     public ?Closure $onPlan = null;
 
+    public ?Closure $onAsksForPin = null;
+
+    /** @var (Closure(): list<string>)|null */
+    public ?Closure $labels = null;
+
+    public ?Closure $onRefresh = null;
+
     /** @var array{hardware: bool, typed: bool, pin: bool}|null */
     public ?array $attempt = null;
 
@@ -85,6 +93,8 @@ final class FakeLockable implements Lockable
 
     public function refresh(): bool
     {
+        ($this->onRefresh ?? fn () => null)();
+
         return $this->changed;
     }
 
@@ -95,12 +105,14 @@ final class FakeLockable implements Lockable
 
     public function asksForPin(?string $typed, bool $hardware): bool
     {
+        ($this->onAsksForPin ?? fn () => null)();
+
         return $this->wantsPin && ($hardware || $this->policy === UnlockPolicy::PasswordAndKey);
     }
 
     public function labels(): array
     {
-        return ['Keyring', 'Notes'];
+        return $this->labels === null ? ['Keyring', 'Notes'] : ($this->labels)();
     }
 
     public function plan(?string $typed, bool $hardware, Closure $suspend, ?string $pin = null): UnlockPlan
@@ -304,7 +316,7 @@ it('shows a failure before the first stage, and one while giving up', function (
 
 it('wraps a long failure under its own column, and the box grows with it', function () {
     $target = new FakeLockable;
-    $target->secondStage = fn () => throw new UnlockFailed(trim(str_repeat('words that go on ', 8)).' END');
+    $target->secondStage = fn () => throw new UnlockFailed(trim(str_repeat('words that go on ', 5)).' END');
     $screen = lockScreen($target);
     tryToUnlock($screen, 'correct horse');
 
@@ -428,7 +440,8 @@ it('ignores keys while it works', function () {
     expect($screen->isBusy())->toBeTrue()->and($screen->hasInput())->toBeFalse();
 });
 
-it('holds nothing that was typed once an attempt ends', function (string $password, string $pin) {
+it('holds nothing that was typed once an attempt ends, and overwrites it', function (string $password, string $pin) {
+    Wiped::$hashes = [];
     $target = new FakeLockable(UnlockPolicy::PasswordAndKey);
     $target->wantsPin = true;
     $screen = lockScreen($target);
@@ -441,7 +454,11 @@ it('holds nothing that was typed once an attempt ends', function (string $passwo
         $screen->tick();
     }
 
-    expect(held($screen))->not->toContain($password)->not->toContain($pin);
+    expect(held($screen))->not->toContain($password)->not->toContain($pin)
+        ->and(Wiped::has($password, 'field'))->toBeTrue()
+        ->and(Wiped::has($password, 'attempt'))->toBeTrue()
+        ->and(Wiped::has($pin, 'field'))->toBeTrue()
+        ->and(Wiped::has($pin, 'attempt'))->toBeTrue();
 })->with([
     'opened' => ['correct horse', '4711'],
     'a wrong password' => ['wrong battery', '4711'],
@@ -483,6 +500,74 @@ it('shows the given reason until the unlock, and the lockable its own after that
     $target->reason = 'Locked by the service.';
     expect(renderWidget($screen->build()))->toContain('Locked by the service.')
         ->and(lights($screen))->toBe([StageLight::Red, StageLight::Red]);
+});
+
+it('overwrites a field that Esc clears', function () {
+    Wiped::$hashes = [];
+    $screen = lockScreen(new FakeLockable);
+    typeKeys($screen, 'half a password');
+    pressKey($screen, KeyCode::Esc);
+
+    expect(Wiped::has('half a password', 'field'))->toBeTrue();
+});
+
+it('locks the target also when the screen cannot be drawn again', function () {
+    $target = new FakeLockable;
+    $screen = lockScreen($target);
+    $target->locked = false;
+    $target->labels = fn () => throw new RuntimeException('no labels');
+
+    expect(fn () => $screen->lock())->toThrow(RuntimeException::class, 'no labels')
+        ->and($target->locked)->toBeTrue();
+});
+
+it('shows a failure while it asks whether a PIN is needed, and forgets the password', function () {
+    $target = new FakeLockable;
+    $target->onAsksForPin = static fn () => throw new RuntimeException('the records are gone');
+    $screen = lockScreen($target);
+    tryToUnlock($screen, 'correct horse');
+
+    expect(details($screen)[0])->toBe('Could not unlock: the records are gone')
+        ->and($screen->isBusy())->toBeFalse()
+        ->and(held($screen))->not->toContain('correct horse');
+});
+
+it('cuts a very long failure, so the field stays in sight', function () {
+    $target = new FakeLockable;
+    $target->secondStage = fn () => throw new UnlockFailed(str_repeat('a very long story ', 45));
+    $target->reason = str_repeat('a very long reason ', 40);
+    $screen = lockScreen($target);
+    tryToUnlock($screen, 'correct horse');
+
+    expect(renderWidget($screen->build(), 80, 18))->toContain('a very long story')->toContain('…')->toContain('Password or recovery key:')->toContain('╯');
+});
+
+it('is never higher than 22 rows, and draws without any stage', function () {
+    $target = new FakeLockable;
+    $target->labels = fn (): array => array_map(fn (int $number): string => "Stage {$number}", range(1, 40));
+    $rows = array_filter(explode("\n", renderWidget(lockScreen($target)->build(), 100, 60)), fn (string $line): bool => trim($line) !== '');
+    expect($rows)->toHaveCount(22);
+
+    $target->labels = fn (): array => [];
+    expect(renderWidget(lockScreen($target)->build()))->toContain('Password or recovery key:');
+});
+
+it('keeps a failure on its stage when something else than a key arrives', function () {
+    $screen = lockScreen(new FakeLockable);
+    tryToUnlock($screen, 'wrong');
+    $screen->handle(new stdClass);
+
+    expect(details($screen)[0])->toBe('Wrong password or recovery key.');
+});
+
+it('draws again when the lockable opened without saying so', function () {
+    $target = new FakeLockable;
+    $screen = lockScreen($target);
+    $target->onRefresh = function () use ($target): void {
+        $target->locked = false;
+    };
+
+    expect($screen->tick())->toBe(TickResult::Redraw);
 });
 
 it('draws again when the lockable changed', function () {

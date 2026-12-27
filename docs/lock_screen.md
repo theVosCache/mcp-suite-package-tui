@@ -28,7 +28,7 @@ Your app implements `Lock\Lockable`:
 | `name()` | What is locked: "Project Demo" is shown as "Project Demo is locked". |
 | `reason()` | The line under it: how to open it, or why something outside this screen locked it. "Locked by you." and the idle lock's text replace it until the next unlock. |
 | `isProtected()` | Whether there is a secret at all. Without one the screen never locks. |
-| `isLocked()`, `lock()` | The state, and locking now. `lock()` wipes whatever the unlock gave. |
+| `isLocked()`, `lock()` | The state, and locking now. `lock()` wipes whatever the unlock gave. The state may go from locked to open only inside `refresh()` or a plan (see below). |
 | `partlyLocked()` | What was locked, when `lock()` leaves the app open. Empty otherwise. |
 | `refresh()` | Called on every tick while the lock screen is up and no stage runs. True: draw again. |
 | `policy()` | `PasswordOnly`, `PasswordOrKey` (the security key opens it alone) or `PasswordAndKey`. It sets the hint, and what Enter on an empty field and Ctrl+K do. |
@@ -63,7 +63,7 @@ public function plan(#[\SensitiveParameter] ?string $typed, bool $hardware, Clos
 ### How the stages run
 - One stage per tick. A stage first turns yellow and is drawn; on the next tick its work runs. It ends green with the
   short text it returns.
-- A stage that throws ends red with the message, `abort()` is called, and the user can try again. The message of an
+- A stage that throws ends red with the message (three rows at most; the field stays in sight), `abort()` is called, and the user can try again. The message of an
   `UnlockFailed` is shown as it is; any other exception is shown after "Could not unlock:". Never put what was typed in
   a message.
 - A stage that worked but left something locked returns `new UnlockResult('...', StageLight::Red)`. The unlock goes on.
@@ -71,6 +71,12 @@ public function plan(#[\SensitiveParameter] ?string $typed, bool $hardware, Clos
   attempt either `finish()` or `abort()` ends it. If `finish()` itself throws, `abort()` is called after it.
 - A stage blocks the screen while it works. Set `needsTouch` on the plan when the first stage waits for a security key:
   the screen then says "touch your security key now" before it waits.
+
+### A lock that something else can open
+Your app may keep the state elsewhere, such as in a service that another screen unlocks too. Read that state in
+`refresh()` and keep the answer until the next one: `isLocked()` only goes from true to false inside `refresh()` or a
+plan's stages and `finish`. The viewer builds its tabs right after those, so a change at any other moment leaves it without
+tabs. Going from open to locked may happen at any moment.
 
 ### The security key's PIN
 - `asksForPin()` returns true when this attempt uses a key that wants its PIN, and your key tool can be given the PIN.

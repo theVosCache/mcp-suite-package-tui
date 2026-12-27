@@ -44,6 +44,9 @@ final class LockScreen implements LockGate
 
     private const MAX_HEIGHT = 22;
 
+    /** Rows the reason or one stage's result may take, so the field stays in sight. The status line has the start too. */
+    private const MAX_ROWS = 3;
+
     private TextInput $input;
 
     private TextInput $pinInput;
@@ -99,8 +102,12 @@ final class LockScreen implements LockGate
 
     public function lock(): void
     {
-        $this->startOver();
-        $this->target->lock();
+        // Whatever goes wrong with the screen itself, the target locks.
+        try {
+            $this->startOver();
+        } finally {
+            $this->target->lock();
+        }
     }
 
     public function partlyLocked(): string
@@ -200,7 +207,7 @@ final class LockScreen implements LockGate
             return TickResult::Redraw;
         }
 
-        if ($this->showsFailure) {
+        if ($this->showsFailure && ($event instanceof CharKeyEvent || $event instanceof CodedKeyEvent)) {
             $this->resetStages();
         }
 
@@ -245,6 +252,8 @@ final class LockScreen implements LockGate
         if (! $this->target->isLocked()) {
             // Something else opened it: nothing typed here may wait for the next lock.
             $this->startOver();
+
+            return TickResult::Redraw;
         }
 
         return $result;
@@ -335,13 +344,17 @@ final class LockScreen implements LockGate
         $this->hardware = $hardware;
         $this->input->wipe();
 
-        if ($this->target->asksForPin($this->typed, $hardware)) {
-            $this->mode = self::MODE_PIN;
+        try {
+            $asksForPin = $this->target->asksForPin($this->typed, $hardware);
+        } catch (Throwable $problem) {
+            $this->fail(0, $problem);
+            unset($problem);
+            $this->forgetTyped();
 
             return;
         }
 
-        $this->start();
+        $asksForPin ? $this->mode = self::MODE_PIN : $this->start();
     }
 
     private function handlePin(object $event): void
@@ -470,16 +483,16 @@ final class LockScreen implements LockGate
         $lines = [
             ...$text->plain($this->target->name().' is locked', $width),
             Line::fromString(''),
-            ...$text->plain($this->reason ?? $this->target->reason(), $width),
+            ...$this->rows($text->plain($this->reason ?? $this->target->reason(), $width)),
             Line::fromString(''),
         ];
 
         // Pad to the longest label, so a long one does not run into its result.
-        $column = max(12, ...array_map(fn (array $stage): int => mb_strwidth($stage['label']) + 2, $this->stages));
+        $column = max([12, ...array_map(fn (array $stage): int => mb_strwidth($stage['label']) + 2, $this->stages)]);
 
         foreach ($this->stages as $stage) {
             $style = $stage['light'] === StageLight::Red ? Theme::danger() : Theme::muted();
-            foreach ($text->plain($stage['detail'], max(10, $width - $column - 2), $style) as $row => $detail) {
+            foreach ($this->rows($text->plain($stage['detail'], max(10, $width - $column - 2), $style)) as $row => $detail) {
                 $lines[] = $row === 0
                     ? Line::fromSpans(Span::styled('● ', $this->colour($stage['light'])), Span::fromString($stage['label'].str_repeat(' ', $column - mb_strwidth($stage['label']))), ...$detail->spans)
                     : Line::fromSpans(Span::fromString(str_repeat(' ', $column + 2)), ...$detail->spans);
@@ -498,6 +511,21 @@ final class LockScreen implements LockGate
         }
 
         return $lines;
+    }
+
+    /**
+     * At most MAX_ROWS of wrapped text, with a mark where it was cut.
+     *
+     * @param  list<Line>  $lines
+     * @return list<Line>
+     */
+    private function rows(array $lines): array
+    {
+        if (count($lines) <= self::MAX_ROWS) {
+            return $lines;
+        }
+
+        return [...array_slice($lines, 0, self::MAX_ROWS - 1), Line::fromSpans(Span::styled('…', Theme::muted()))];
     }
 
     private function colour(StageLight $light): Style
