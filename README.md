@@ -6,7 +6,8 @@ of the suite. Part of the mcp-suite workspace (`theVosCache/mcp-suite-workspace`
 `docs/packages/plan/packages.md`).
 
 The building guide is [docs/TUI.md](docs/TUI.md): the pieces, a screen with tabs, the loop, keys, text input, the
-widget tree, the status line and testing without a terminal.
+widget tree, the status line and testing without a terminal. An app that puts a lock in front of its screen reads
+[docs/lock_screen.md](docs/lock_screen.md): the contract, and how to keep and change the secret.
 
 ## Testing a screen
 

@@ -31,7 +31,7 @@ arch('the TUI package uses no framework and no other package of the suite')
     ->not->toUse(['Illuminate', 'TheVosCache\McpSuite\Service', 'TheVosCache\McpSuite\Common']);
 
 it('draws only with the 16 ANSI colours, never RGB', function () {
-    foreach (glob(dirname(__DIR__, 2).'/src/*.php') as $file) {
+    foreach ([...glob(dirname(__DIR__, 2).'/src/*.php'), ...glob(dirname(__DIR__, 2).'/src/*/*.php')] as $file) {
         expect((string) file_get_contents($file))->not->toMatch('/RgbColor|LinearGradient|Color::rgb|fromRgb|fromHex/');
     }
 });

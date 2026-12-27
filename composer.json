@@ -5,6 +5,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.3",
+        "ext-sodium": "*",
         "league/commonmark": "^2.7",
         "php-tui/php-tui": "^0.2.1"
     },
