@@ -80,6 +80,19 @@ final class TextInput
         $this->top = 0;
     }
 
+    /**
+     * Remove all the text and overwrite it in memory, for a password or PIN. The best PHP can do: text that something
+     * else still holds is not overwritten.
+     */
+    public function wipe(): void
+    {
+        $value = $this->value;
+        $this->clear();
+        if ($value !== '') {
+            sodium_memzero($value);
+        }
+    }
+
     public function hasSelection(): bool
     {
         return $this->anchor !== null && $this->anchor !== $this->cursor;

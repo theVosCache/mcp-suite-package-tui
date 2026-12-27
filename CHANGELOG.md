@@ -5,6 +5,17 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `Lock\LockScreen`: a ready lock screen for `TabbedViewer`, a centred box with one field and the stages of an unlock as
+  traffic lights. It takes a password, a recovery key or a security key (Enter on an empty field, or Ctrl+K), and asks
+  for the key's PIN on the screen. An app gives it a `Lock\Lockable` with its own check, as a plan of steps. Apps with
+  their own `LockGate`, or none, change nothing.
+- `TextInput::wipe()`: empties a field and overwrites its text in memory.
+- A guide for apps that lock a screen (`docs/lock_screen.md`): the contract, and how to keep and change the secret.
+
+### Changed
+- The package needs PHP's `sodium` extension.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added
@@ -42,7 +53,8 @@ versions follow [semantic versioning](https://semver.org/).
 - `Testing\Keys` and `Testing\Render` for tests without a terminal.
 - The building guide (`docs/TUI.md`).
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.3.0...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.4.0...HEAD
+[0.4.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/theVosCache/mcp-suite-package-tui/releases/tag/0.1.0
