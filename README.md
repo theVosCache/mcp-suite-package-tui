@@ -32,3 +32,7 @@ composer install
 
 Tests run on PHP 8.3, 8.4 and 8.5 (CI). php-tui 0.2 itself raises one deprecation on PHP 8.4 and later
 (`Terminal::new()`); it is php-tui's, not this package's.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
