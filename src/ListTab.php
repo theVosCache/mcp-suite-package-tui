@@ -193,7 +193,7 @@ abstract class ListTab implements Tab
                     fn (int $total, int $height, int $scroll): string => trim($this->detailTitle().'  '.ScrollablePreview::position($total, $height, $scroll)),
                     $this->detailKey(),
                     $detail,
-                    fn (int $width): array => self::wrap($detail, $width),
+                    fn (int $width): array => array_map(Line::fromString(...), TextFit::wrap($detail, $width)),
                 ),
             );
         $header = $this->header();
@@ -319,46 +319,12 @@ abstract class ListTab implements Tab
         $start = $chosen && $row === 0 ? '> ' : '  ';
         $marker = $this->marker($index);
         $style = $chosen ? Theme::highlight() : Style::default();
-        $line = self::cut($line, $width - 2 - ($marker === null ? 0 : 2));
+        $line = TextFit::cut($line, $width - 2 - ($marker === null ? 0 : 2));
         if ($marker === null) {
             return Line::fromSpan(Span::styled($start.$line, $style));
         }
 
         return Line::fromSpans(Span::styled($start, $style), $row === 0 ? $marker : Span::fromString(' '), Span::fromString(' '), Span::styled($line, $style));
-    }
-
-    private static function cut(string $line, int $width): string
-    {
-        $line = str_replace("\r", '', $line);
-
-        return $width < 2 || mb_strwidth($line) <= $width ? $line : rtrim(mb_strimwidth($line, 0, $width - 1)).'…';
-    }
-
-    /**
-     * Whole words where that is possible, in columns: some characters take two.
-     *
-     * @return list<Line>
-     */
-    private static function wrap(string $text, int $width): array
-    {
-        $width = max(2, $width);
-        $lines = [];
-        foreach (explode("\n", str_replace("\r", '', $text)) as $line) {
-            while (mb_strwidth($line) > $width) {
-                $part = mb_strimwidth($line, 0, $width);
-                $next = mb_substr($line, mb_strlen($part), 1);
-                $space = mb_strrpos($part, ' ');
-                // Not when that leaves only the indent.
-                if ($next !== ' ' && $space !== false && trim(mb_substr($part, 0, $space)) !== '') {
-                    $part = mb_substr($part, 0, $space);
-                }
-                $lines[] = Line::fromString(rtrim($part));
-                $line = ltrim(mb_substr($line, mb_strlen($part)), ' ');
-            }
-            $lines[] = Line::fromString($line);
-        }
-
-        return $lines;
     }
 
     private function preview(): ScrollablePreview
