@@ -58,6 +58,12 @@ final class Theme
         return Style::default()->fg(AnsiColor::Black)->bg(AnsiColor::LightCyan)->addModifier(Modifier::BOLD);
     }
 
+    /** The frame of what has the keys: the chosen card, or the side of the screen the user is in. */
+    public static function focus(): Style
+    {
+        return Style::default()->fg(AnsiColor::LightCyan);
+    }
+
     public static function muted(): Style
     {
         return Style::default()->fg(AnsiColor::DarkGray)->addModifier(Modifier::DIM);

@@ -43,10 +43,11 @@ final class ScrollablePreview
      * @param  string  $key  what is shown; the scroll goes back to the top when it changes
      * @param  string  $signature  changes whenever the lines would
      * @param  Closure(int $width): list<Line>  $lines  makes the lines for a pane of that many columns
+     * @param  bool  $focused  the keys go to this pane, and its frame shows it
      */
-    public function widget(Closure $title, string $key, string $signature, Closure $lines): Widget
+    public function widget(Closure $title, string $key, string $signature, Closure $lines, bool $focused = false): Widget
     {
-        return BufferWidget::new(function (BufferContext $context) use ($title, $key, $signature, $lines): void {
+        return BufferWidget::new(function (BufferContext $context) use ($title, $key, $signature, $lines, $focused): void {
             $area = $context->area;
             $inner = Area::fromScalars($area->left() + 2, $area->top() + 1, max(1, $area->width - 4), max(1, $area->height - 2));
 
@@ -62,7 +63,8 @@ final class ScrollablePreview
             $this->total = count($made);
             $this->scroll = max(0, min($this->scroll, count($made) - $inner->height));
 
-            $context->draw(Theme::pane($title(count($made), $inner->height, $this->scroll), Theme::text('')), $area);
+            $pane = Theme::pane($title(count($made), $inner->height, $this->scroll), Theme::text(''));
+            $context->draw($focused ? $pane->borderStyle(Theme::focus()) : $pane, $area);
 
             if ($area->width > 4 && $area->height > 2) {
                 $context->draw(ParagraphWidget::fromLines(...array_slice($made, $this->scroll, $inner->height)), $inner);

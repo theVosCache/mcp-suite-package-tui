@@ -5,6 +5,16 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-01
+
+### Added
+- `Bar`: a row of labels with one chosen, such as a filter with counts. What does not fit scrolls along with the chosen one.
+  `Bar::stack()` draws bars above a tab's content, with a frame when there is room for it.
+- `CardList`: cards under each other with one chosen, which stays on screen; where two cards do not fit, a line for each item.
+  `CardList::card()` draws a card.
+- `TextFit`: text cut, wrapped (also to a number of lines) or split over both sides of a line, counted in columns. `ListTab` uses it.
+- `Theme::focus()`, and `ScrollablePreview::widget()` takes `focused`: the frame of the part of the screen that has the keys.
+
 ### Changed
 - The license is MIT, see `LICENSE`. It was `proprietary`.
 
@@ -58,7 +68,8 @@ versions follow [semantic versioning](https://semver.org/).
 - `Testing\Keys` and `Testing\Render` for tests without a terminal.
 - The building guide (`docs/TUI.md`).
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.5.0...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.6.0...HEAD
+[0.6.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/theVosCache/mcp-suite-package-tui/compare/0.2.0...0.3.0
