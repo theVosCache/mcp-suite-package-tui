@@ -5,6 +5,8 @@ versions follow [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-01
+
 ### Added
 - `Bar`: a row of labels with one chosen, such as a filter with counts. What does not fit scrolls along with the chosen one.
   `Bar::stack()` draws bars above a tab's content, with a frame when there is room for it.
